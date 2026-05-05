@@ -18,12 +18,25 @@ export const api = axios.create({
 });
 
 export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  const sessionToken = sessionStorage.getItem(TOKEN_KEY);
+  if (sessionToken) return sessionToken;
+
+  // Compatibilidade: remove token legado do localStorage para evitar auto-login persistente.
+  const legacyLocalToken = localStorage.getItem(TOKEN_KEY);
+  if (legacyLocalToken) {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+  return null;
 }
 
 export function setStoredToken(token: string | null): void {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  if (token) {
+    sessionStorage.setItem(TOKEN_KEY, token);
+    localStorage.removeItem(TOKEN_KEY);
+  } else {
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+  }
 }
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {

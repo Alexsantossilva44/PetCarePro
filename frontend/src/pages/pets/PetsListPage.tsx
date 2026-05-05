@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { listPets } from "@/api/pets";
 import { parseApiError } from "@/lib/api-error";
+import { formatPetAge } from "@/lib/pet-age";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,17 +17,19 @@ export function PetsListPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Pets</h1>
-          <p className="text-muted-foreground">Animais registados e respetivos tutores.</p>
+      <div className="sticky top-0 z-20 -mx-2 rounded-xl bg-white/75 px-2 py-2 backdrop-blur-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Pets</h1>
+            <p className="text-muted-foreground">Animais registados e respetivos tutores.</p>
+          </div>
+          <Button asChild>
+            <Link to="/pets/novo">
+              <Plus className="h-4 w-4" />
+              Novo pet
+            </Link>
+          </Button>
         </div>
-        <Button asChild>
-          <Link to="/pets/novo">
-            <Plus className="h-4 w-4" />
-            Novo pet
-          </Link>
-        </Button>
       </div>
 
       <Card>
@@ -45,6 +48,7 @@ export function PetsListPage() {
                 <TableRow>
                   <TableHead>Nome</TableHead>
                   <TableHead>Espécie</TableHead>
+                  <TableHead>Idade</TableHead>
                   <TableHead>Tutor (ID)</TableHead>
                   <TableHead>Estado</TableHead>
                   <TableHead className="text-right">Ações</TableHead>
@@ -53,8 +57,16 @@ export function PetsListPage() {
               <TableBody>
                 {data.map((p) => (
                   <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.nome}</TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        <span>{p.nome}</span>
+                        <Badge variant={p.filhote ? "secondary" : "muted"}>
+                          {p.filhote ? "Filhote" : "Adulto"}
+                        </Badge>
+                      </div>
+                    </TableCell>
                     <TableCell>{p.especie}</TableCell>
+                    <TableCell>{formatPetAge(p.dataNascimento, p.idadeAnos)}</TableCell>
                     <TableCell className="font-mono text-xs">{p.clienteId}</TableCell>
                     <TableCell>
                       <Badge variant={p.ativo ? "success" : "muted"}>

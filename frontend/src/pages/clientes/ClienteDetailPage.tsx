@@ -7,6 +7,7 @@ import {
   getCliente,
   reativarCliente,
 } from "@/api/clientes";
+import { listPetsByCliente } from "@/api/pets";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +22,23 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import { parseApiError } from "@/lib/api-error";
+import { formatPetAge } from "@/lib/pet-age";
+import { formatDatePt } from "@/lib/date-format";
+
+function getPetBirthDate(pet: unknown): string | null {
+  if (pet && typeof pet === "object" && "dataNascimento" in pet) {
+    const value = (pet as { dataNascimento?: unknown }).dataNascimento;
+    return typeof value === "string" ? value : null;
+  }
+  return null;
+}
+
+function getPetIsFilhote(pet: unknown): boolean {
+  if (pet && typeof pet === "object" && "filhote" in pet) {
+    return (pet as { filhote?: boolean }).filhote === true;
+  }
+  return false;
+}
 
 export function ClienteDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -30,6 +48,11 @@ export function ClienteDetailPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["clientes", id],
     queryFn: () => getCliente(id!),
+    enabled: !!id,
+  });
+  const { data: petsDetalhados } = useQuery({
+    queryKey: ["pets", "cliente", id],
+    queryFn: () => listPetsByCliente(id!),
     enabled: !!id,
   });
 
@@ -58,39 +81,41 @@ export function ClienteDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <Button variant="ghost" size="sm" asChild>
-          <Link to="/clientes">
-            <ArrowLeft className="h-4 w-4" />
-            Voltar
-          </Link>
-        </Button>
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold tracking-tight">Cliente</h1>
-          {isLoading && <p className="text-muted-foreground">A carregar…</p>}
-          {error && (
-            <p className="text-destructive">{parseApiError(error).message}</p>
+      <div className="sticky top-0 z-20 -mx-2 rounded-xl bg-white/80 px-2 py-2 backdrop-blur-sm">
+        <div className="flex flex-wrap items-center gap-4">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/clientes">
+              <ArrowLeft className="h-4 w-4" />
+              Voltar
+            </Link>
+          </Button>
+          <div className="flex-1">
+            <h1 className="text-3xl font-bold tracking-tight">Cliente</h1>
+            {isLoading && <p className="text-muted-foreground">A carregar…</p>}
+            {error && (
+              <p className="text-destructive">{parseApiError(error).message}</p>
+            )}
+          </div>
+          {data && (
+            <>
+              <Button variant="outline" asChild>
+                <Link to={`/clientes/${id}/editar`}>
+                  <Pencil className="h-4 w-4" />
+                  Editar
+                </Link>
+              </Button>
+              {data.ativo ? (
+                <Button variant="destructive" type="button" onClick={() => setConfirmDesativar(true)}>
+                  Desativar
+                </Button>
+              ) : (
+                <Button type="button" onClick={() => mutRe.mutate()}>
+                  Reativar
+                </Button>
+              )}
+            </>
           )}
         </div>
-        {data && (
-          <>
-            <Button variant="outline" asChild>
-              <Link to={`/clientes/${id}/editar`}>
-                <Pencil className="h-4 w-4" />
-                Editar
-              </Link>
-            </Button>
-            {data.ativo ? (
-              <Button variant="destructive" type="button" onClick={() => setConfirmDesativar(true)}>
-                Desativar
-              </Button>
-            ) : (
-              <Button type="button" onClick={() => mutRe.mutate()}>
-                Reativar
-              </Button>
-            )}
-          </>
-        )}
       </div>
 
       {data && (
@@ -119,7 +144,7 @@ export function ClienteDetailPage() {
               </div>
               <div>
                 <span className="text-muted-foreground">Criado em</span>
-                <p className="font-medium">{new Date(data.criadoEm).toLocaleString("pt-PT")}</p>
+                <p className="font-medium">{formatDatePt(data.criadoEm)}</p>
               </div>
               {data.endereco && (
                 <div className="sm:col-span-2">
@@ -146,7 +171,7 @@ export function ClienteDetailPage() {
               </Button>
             </CardHeader>
             <CardContent>
-              {data.pets.length === 0 ? (
+              {(petsDetalhados ?? data.pets).length === 0 ? (
                 <p className="text-sm text-muted-foreground">Sem pets registados.</p>
               ) : (
                 <Table>
@@ -159,11 +184,16 @@ export function ClienteDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {data.pets.map((p) => (
+                    {(petsDetalhados ?? data.pets).map((p) => (
                       <TableRow key={p.id}>
-                        <TableCell>{p.nome}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span>{p.nome}</span>
+                            {getPetIsFilhote(p) && <Badge variant="secondary">Filhote</Badge>}
+                          </div>
+                        </TableCell>
                         <TableCell>{p.especie}</TableCell>
-                        <TableCell>{p.idadeAnos >= 0 ? `${p.idadeAnos} anos` : "—"}</TableCell>
+                        <TableCell>{formatPetAge(getPetBirthDate(p), p.idadeAnos)}</TableCell>
                         <TableCell className="text-right">
                           <Button variant="link" className="h-auto p-0" asChild>
                             <Link to={`/pets/${p.id}`}>Ver</Link>

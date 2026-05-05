@@ -11,12 +11,35 @@ import { getStoredToken, setStoredToken } from "@/api/client";
 
 type AuthContextValue = {
   token: string | null;
+  userName: string | null;
   isAuthenticated: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function extractUserNameFromToken(token: string | null): string | null {
+  if (!token) return null;
+
+  const parts = token.split(".");
+  if (parts.length < 2) return null;
+
+  try {
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))) as {
+      sub?: unknown;
+    };
+    return typeof payload.sub === "string" ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+function toDisplayName(userName: string | null): string | null {
+  if (!userName) return null;
+  const localPart = userName.split("@")[0]?.trim();
+  return localPart || userName;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => getStoredToken());
@@ -35,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       token,
+      userName: toDisplayName(extractUserNameFromToken(token)),
       isAuthenticated: !!token,
       login,
       logout,

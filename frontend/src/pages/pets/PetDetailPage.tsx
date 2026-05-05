@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import { parseApiError } from "@/lib/api-error";
+import { formatPetAge } from "@/lib/pet-age";
+import { formatDatePt } from "@/lib/date-format";
 
 export function PetDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -53,37 +55,39 @@ export function PetDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <Button variant="ghost" size="sm" asChild>
-          <Link to="/pets">
-            <ArrowLeft className="h-4 w-4" />
-            Voltar
-          </Link>
-        </Button>
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold tracking-tight">Pet</h1>
-          {isLoading && <p className="text-muted-foreground">A carregar…</p>}
-          {error && <p className="text-destructive">{parseApiError(error).message}</p>}
+      <div className="sticky top-0 z-20 -mx-2 rounded-xl bg-white/80 px-2 py-2 backdrop-blur-sm">
+        <div className="flex flex-wrap items-center gap-4">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/pets">
+              <ArrowLeft className="h-4 w-4" />
+              Voltar
+            </Link>
+          </Button>
+          <div className="flex-1">
+            <h1 className="text-3xl font-bold tracking-tight">Pet</h1>
+            {isLoading && <p className="text-muted-foreground">A carregar…</p>}
+            {error && <p className="text-destructive">{parseApiError(error).message}</p>}
+          </div>
+          {data && (
+            <>
+              <Button variant="outline" asChild>
+                <Link to={`/pets/${id}/editar`}>
+                  <Pencil className="h-4 w-4" />
+                  Editar
+                </Link>
+              </Button>
+              {data.ativo ? (
+                <Button variant="destructive" type="button" onClick={() => setConfirmDesativar(true)}>
+                  Desativar
+                </Button>
+              ) : (
+                <Button type="button" onClick={() => mutRe.mutate()}>
+                  Reativar
+                </Button>
+              )}
+            </>
+          )}
         </div>
-        {data && (
-          <>
-            <Button variant="outline" asChild>
-              <Link to={`/pets/${id}/editar`}>
-                <Pencil className="h-4 w-4" />
-                Editar
-              </Link>
-            </Button>
-            {data.ativo ? (
-              <Button variant="destructive" type="button" onClick={() => setConfirmDesativar(true)}>
-                Desativar
-              </Button>
-            ) : (
-              <Button type="button" onClick={() => mutRe.mutate()}>
-                Reativar
-              </Button>
-            )}
-          </>
-        )}
       </div>
 
       {data && (
@@ -110,13 +114,13 @@ export function PetDetailPage() {
             <div>
               <span className="text-muted-foreground">Data nascimento</span>
               <p className="font-medium">
-                {data.dataNascimento ? data.dataNascimento : "—"}
+                {formatDatePt(data.dataNascimento)}
               </p>
             </div>
             <div>
               <span className="text-muted-foreground">Idade</span>
               <p className="font-medium">
-                {data.idadeAnos >= 0 ? `${data.idadeAnos} anos` : "—"}
+                {formatPetAge(data.dataNascimento, data.idadeAnos)}
                 {data.filhote ? " (filhote)" : ""}
               </p>
             </div>

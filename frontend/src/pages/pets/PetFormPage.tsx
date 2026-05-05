@@ -58,16 +58,18 @@ export function PetFormPage() {
 
   return (
     <div className="space-y-6">
-      <Button variant="ghost" size="sm" asChild>
-        <Link to="/pets">
-          <ArrowLeft className="h-4 w-4" />
-          Voltar
-        </Link>
-      </Button>
+      <div className="sticky top-0 z-20 -mx-2 rounded-xl bg-white/80 px-2 py-2 backdrop-blur-sm">
+        <Button variant="ghost" size="sm" asChild>
+          <Link to="/pets">
+            <ArrowLeft className="h-4 w-4" />
+            Voltar
+          </Link>
+        </Button>
 
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Novo pet</h1>
-        <p className="text-muted-foreground">Corpo da API: PetRequest (POST /pets).</p>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Novo pet</h1>
+          <p className="text-muted-foreground">Corpo da API: PetRequest (POST /pets).</p>
+        </div>
       </div>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">

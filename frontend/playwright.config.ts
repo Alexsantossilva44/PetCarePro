@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * E2E: requer PostgreSQL + Spring Boot em http://localhost:8080 (Flyway, utilizador seed).
- * O Playwright arranca o Vite; o back-end tem de estar já em execução.
+ * E2E: requer PostgreSQL.
+ * O Playwright arranca automaticamente back-end (Spring Boot) e front-end (Vite).
  */
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -24,10 +24,18 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:5173",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: "../mvnw.cmd spring-boot:run",
+      url: "http://localhost:8080/v3/api-docs",
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      command: "npm run dev",
+      url: "http://localhost:5173",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

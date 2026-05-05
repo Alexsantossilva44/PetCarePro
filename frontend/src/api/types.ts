@@ -20,6 +20,12 @@ export type LoginRequest = {
   password: string;
 };
 
+export type RegisterRequest = {
+  nome: string;
+  email: string;
+  senha: string;
+};
+
 export type EnderecoRequest = {
   logradouro?: string | null;
   numero?: string | null;
