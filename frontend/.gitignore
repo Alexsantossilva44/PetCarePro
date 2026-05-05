@@ -1,0 +1,13 @@
+# Dependências e build (após npm install / npm run build)
+node_modules/
+dist/
+*.local
+
+# Logs
+npm-debug.log*
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
